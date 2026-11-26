@@ -9,7 +9,7 @@ from google.genai import types
 
 app = Flask(__name__, static_folder="static", static_url_path="/static")
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
+MODEL = os.environ.get("GEMINI_MODEL", "gemini-3.5-flash")
 VENTANA, LIMITE = 60, 15
 visitas = defaultdict(deque)
 cliente = None
