@@ -1,0 +1,994 @@
+<!doctype html>
+<html lang="es-CO">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#123B56">
+<title>MedConnect | Teleconsulta accesible</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* =========================================================
+   1. IDENTIDAD VISUAL Y AJUSTES DE ACCESIBILIDAD
+   ========================================================= */
+:root{
+  --fondo:#F5F9FA; --superficie:#FFFFFF; --texto:#17364B;
+  --texto-suave:#496477; --azul:#123B56; --turquesa:#087E83;
+  --turquesa-claro:#E4F3F1; --borde:#C7D8DE; --foco:#B65C22;
+  --error:#A52A2A; --exito:#176B4D; --sombra:0 8px 24px rgba(18,59,86,.08);
+  --radio:18px;
+}
+*{box-sizing:border-box}
+html{font-size:100%;scroll-behavior:smooth}
+body{
+  margin:0;background:var(--fondo);color:var(--texto);
+  font:1rem/1.55 "Atkinson Hyperlegible",system-ui,sans-serif;
+}
+body.alto-contraste{
+  --fondo:#000;--superficie:#000;--texto:#fff;--texto-suave:#fff;
+  --azul:#FFE14D;--turquesa:#FFE14D;--turquesa-claro:#171717;
+  --borde:#fff;--foco:#FFE14D;--error:#FF9B9B;--exito:#9FFFCB;
+  --sombra:none;
+}
+html.grande{font-size:125%}
+html.muy-grande{font-size:150%}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.55;cursor:not-allowed}
+:focus-visible{outline:4px solid var(--foco);outline-offset:3px}
+a{color:var(--turquesa)}
+p{max-width:70ch}
+h1,h2,h3{line-height:1.2;color:var(--texto)}
+h1{font-size:clamp(1.7rem,4vw,2.35rem);margin:.35rem 0 .8rem}
+h2{font-size:1.45rem;margin:0 0 .7rem}
+h3{font-size:1.12rem;margin:0 0 .4rem}
+small,.ayuda-texto{color:var(--texto-suave)}
+.contenedor{width:min(1120px,100% - 2rem);margin-inline:auto}
+.salto{position:absolute;left:-9999px;top:auto}
+.salto:focus{left:1rem;top:1rem;z-index:1000;background:var(--superficie);padding:1rem}
+.encabezado{
+  position:sticky;top:0;z-index:20;background:var(--superficie);
+  border-bottom:1px solid var(--borde);box-shadow:0 2px 12px rgba(18,59,86,.04);
+}
+.encabezado-interior{
+  min-height:76px;display:flex;align-items:center;justify-content:space-between;
+  gap:1rem;padding:.7rem 0;flex-wrap:wrap;
+}
+.marca{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--texto)}
+.logo{
+  width:42px;height:42px;border-radius:13px;background:var(--turquesa);
+  display:grid;place-items:center;color:white;font-weight:700;font-size:1.25rem;
+}
+.marca strong{display:block;font-size:1.25rem;line-height:1.1}
+.marca small{display:block;font-size:.78rem}
+.ajustes{display:flex;align-items:center;gap:.4rem;flex-wrap:wrap}
+.ajustes-label{font-weight:700;font-size:.9rem}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:.45rem;
+  min-height:46px;padding:.65rem 1rem;border:2px solid var(--turquesa);
+  border-radius:12px;background:var(--turquesa);color:#fff;font-weight:700;
+  text-decoration:none;text-align:center;transition:transform .15s,background .15s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn.secundario{background:var(--superficie);color:var(--texto);border-color:var(--borde)}
+.btn.suave{background:var(--turquesa-claro);color:var(--texto);border-color:var(--turquesa-claro)}
+.btn.peligro{background:var(--error);border-color:var(--error);color:#fff}
+.btn.pequeno{min-height:38px;padding:.4rem .7rem;font-size:.9rem}
+.btn.ancho{width:100%}
+main{min-height:calc(100vh - 160px);padding:2rem 0 6.5rem}
+.vista{animation:aparecer .2s ease}
+@keyframes aparecer{from{opacity:.65;transform:translateY(5px)}to{opacity:1;transform:none}}
+.rejilla{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:1.2rem}
+.col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-7{grid-column:span 7}
+.col-6{grid-column:span 6}.col-5{grid-column:span 5}.col-4{grid-column:span 4}.col-3{grid-column:span 3}
+.tarjeta{
+  background:var(--superficie);border:1px solid var(--borde);border-radius:var(--radio);
+  padding:1.25rem;box-shadow:var(--sombra);
+}
+.tarjeta-turquesa{background:var(--turquesa-claro);border-color:transparent}
+.etiqueta{display:inline-block;border-radius:999px;padding:.25rem .7rem;background:var(--turquesa-claro);font-size:.82rem;font-weight:700}
+.seccion-cabecera{margin-bottom:1.25rem}
+.seccion-cabecera p{margin:.35rem 0;color:var(--texto-suave)}
+.fila{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}
+.entre{justify-content:space-between}
+.campo{margin:0 0 1rem}
+.campo label{display:block;font-weight:700;margin-bottom:.35rem}
+.campo input,.campo select,.campo textarea{
+  width:100%;min-height:48px;padding:.7rem .8rem;border:2px solid var(--borde);
+  border-radius:10px;background:var(--superficie);color:var(--texto);
+}
+.campo textarea{min-height:100px;resize:vertical}
+.campo input:focus,.campo select:focus,.campo textarea:focus{border-color:var(--turquesa)}
+.mensaje{padding:.8rem 1rem;border-radius:10px;background:var(--turquesa-claro);border-left:5px solid var(--turquesa);margin:.8rem 0}
+.mensaje.error{background:#FFF0EF;border-color:var(--error);color:#641D1D}
+.mensaje.exito{background:#EAF7F0;border-color:var(--exito);color:#124D37}
+body.alto-contraste .mensaje{background:#171717;color:#fff}
+.pasos{display:flex;gap:.5rem;flex-wrap:wrap;margin:1rem 0 1.4rem}
+.paso{flex:1;min-width:130px;padding:.65rem;border-radius:10px;background:var(--superficie);border:1px solid var(--borde);font-size:.9rem}
+.paso.activo{border:2px solid var(--turquesa);background:var(--turquesa-claro);font-weight:700}
+.opciones{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem}
+.opcion{
+  text-align:left;padding:1rem;border:2px solid var(--borde);border-radius:13px;
+  background:var(--superficie);color:var(--texto);min-height:88px;
+}
+.opcion[aria-pressed="true"]{border-color:var(--turquesa);background:var(--turquesa-claro)}
+.opcion strong{display:block}
+.icono{font-size:1.45rem;margin-bottom:.25rem}
+.pie{margin-top:2rem;text-align:center;color:var(--texto-suave);font-size:.85rem}
+.navegacion{
+  position:fixed;bottom:0;left:0;right:0;z-index:30;display:flex;justify-content:center;
+  background:var(--superficie);border-top:1px solid var(--borde);padding:.35rem max(1rem,env(safe-area-inset-left));
+}
+.nav-interior{width:min(900px,100%);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.3rem}
+.nav-btn{
+  border:0;background:transparent;color:var(--texto);min-height:58px;border-radius:10px;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  font-size:.82rem;font-weight:700;
+}
+.nav-btn .nav-icon{font-size:1.2rem}
+.nav-btn[aria-current="page"]{background:var(--turquesa-claro);box-shadow:inset 0 -4px var(--turquesa);color:var(--azul)}
+.nav-btn{font-size:.9rem;line-height:1.25;padding:.35rem .2rem}
+.nav-btn .nav-icon{font-size:1.3rem;line-height:1.2}
+body.alto-contraste .nav-btn[aria-current="page"]{background:#242424;color:#FFE14D;box-shadow:inset 0 -4px #FFE14D}
+.hero{
+  display:grid;grid-template-columns:1.1fr .9fr;gap:1.5rem;align-items:center;
+  background:linear-gradient(120deg,#EAF5F5,#F7FAFC);border-radius:24px;padding:clamp(1.2rem,4vw,2.5rem);
+  border:1px solid #D4E7E8;
+}
+.hero h1{color:#123B56;font-size:clamp(2rem,5vw,3rem)}
+.hero p{color:#36576A;font-size:1.08rem}
+.hero-ilustracion{width:100%;max-height:280px;object-fit:contain;border-radius:16px}
+.hero-acciones{display:flex;gap:.7rem;flex-wrap:wrap;margin-top:1.2rem}
+.funcion{display:flex;gap:.8rem;align-items:flex-start}
+.funcion-icono{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:var(--turquesa-claro);font-size:1.25rem}
+.lista-simple{padding-left:1.2rem}
+.lista-simple li{margin:.35rem 0}
+.estado-cita{display:flex;gap:.6rem;align-items:center;color:var(--exito);font-weight:700}
+.pantalla-video{background:#071A25;border-radius:18px;padding:.6rem;overflow:hidden}
+.video-principal{width:100%;aspect-ratio:16/9;background:#102A39;object-fit:cover;border-radius:12px}
+.video-local{position:absolute;right:1rem;top:1rem;width:24%;max-width:190px;border:2px solid white;border-radius:10px;transform:scaleX(-1);background:#263B48}
+.video-contenedor{position:relative}
+.subtitulos{background:#071A25;color:#fff;padding:.7rem;text-align:center;border-radius:8px;margin-top:.5rem;min-height:2.5rem}
+.controles-video{display:flex;gap:.55rem;flex-wrap:wrap;margin-top:1rem}
+.registro-ayuda{font-size:.9rem;color:var(--texto-suave)}
+.log-chat{min-height:120px;max-height:260px;overflow:auto;border:1px solid var(--borde);border-radius:12px;padding:.8rem;margin:.8rem 0;background:var(--superficie)}
+.log-chat p{margin:.35rem 0;overflow-wrap:anywhere}
+.progreso{height:9px;border-radius:20px;background:var(--borde);overflow:hidden;margin:.6rem 0}
+.progreso span{display:block;height:100%;background:var(--turquesa);width:0;transition:width .2s}
+/* Lector de pantalla complementario y asistente flotante */
+.asistente-flotante{
+  position:fixed;right:1.2rem;bottom:5.7rem;z-index:45;display:flex;align-items:center;gap:.55rem;
+  min-height:54px;padding:.55rem 1rem;border:0;border-radius:999px;background:var(--azul);
+  color:#fff;font-weight:700;box-shadow:0 8px 22px rgba(0,0,0,.2)
+}
+.asistente-flotante>span:first-child{
+  width:30px;height:30px;display:grid;place-items:center;border-radius:50%;
+  background:#fff;color:#123B56;font-size:1.2rem
+}
+.asistente-panel{
+  position:fixed!important;right:1rem;bottom:8.2rem;z-index:44;width:min(560px,calc(100vw - 2rem));
+  max-height:min(75vh,720px);overflow:auto;padding:1rem;background:var(--superficie);
+  border:2px solid var(--turquesa);border-radius:18px;box-shadow:0 16px 48px rgba(0,0,0,.22)
+}
+.asistente-panel .seccion-cabecera{margin-bottom:.5rem}
+.asistente-panel .rejilla{display:block}
+.asistente-panel .col-4{display:none}
+.asistente-panel .col-8{width:100%}
+.asistente-panel .tarjeta{padding:.8rem;box-shadow:none}
+.asistente-panel .log-chat{max-height:210px}
+@media(max-width:760px){
+ .asistente-flotante{right:.7rem;bottom:5.3rem}
+ .asistente-panel{right:.5rem;bottom:7.5rem;width:calc(100vw - 1rem);max-height:75vh}
+}
+@media(max-width:760px){
+  .hero{grid-template-columns:1fr}.hero-ilustracion{max-height:190px}
+  .col-8,.col-7,.col-6,.col-5,.col-4,.col-3{grid-column:span 12}
+  .encabezado-interior{align-items:flex-start}.ajustes{width:100%}
+  .ajustes-label{width:100%}
+}
+@media(max-width:430px){
+  main{padding-top:1.2rem}.contenedor{width:min(100% - 1rem,1120px)}
+  .nav-btn{font-size:.78rem;min-height:62px}.nav-btn .nav-icon{font-size:1.15rem}
+  .btn{width:100%}.hero-acciones .btn{width:100%}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<a class="salto" href="#contenido">Saltar al contenido</a>
+
+<!-- =========================================================
+     2. ENCABEZADO GLOBAL: marca y ajustes disponibles siempre
+     ========================================================= -->
+<header class="encabezado">
+  <div class="contenedor encabezado-interior">
+    <a class="marca" href="#" data-ir="inicio" aria-label="MedConnect, ir al inicio">
+      <span class="logo" aria-hidden="true">M</span>
+      <span><strong>MedConnect</strong><small>Su salud, más cerca de usted</small></span>
+    </a>
+    <div class="ajustes" role="group" aria-label="Ajustes de lectura">
+      <span class="ajustes-label">Accesibilidad:</span>
+      <button class="btn secundario pequeno" data-tam="normal" aria-pressed="true">A</button>
+      <button class="btn secundario pequeno" data-tam="grande" aria-pressed="false">A+</button>
+      <button class="btn secundario pequeno" data-tam="muy-grande" aria-pressed="false">A++</button>
+      <button class="btn secundario pequeno" id="boton-contraste" aria-pressed="false">Alto contraste</button>
+      <button class="btn secundario pequeno" id="leer-pantalla" aria-pressed="false" aria-label="Leer en voz alta el contenido de esta pantalla">Leer pantalla</button>
+      <button class="btn secundario pequeno" id="detener-lectura" hidden>Detener lectura</button>
+    </div>
+  </div>
+</header>
+
+<main id="contenido" class="contenedor">
+
+<!-- =========================================================
+     3. BIENVENIDA Y TUTORIAL INICIAL
+     ========================================================= -->
+<!-- =========================================================
+     6. AGENDAMIENTO EN TRES PASOS
+     ========================================================= -->
+<section class="vista" id="v-inicio">
+  <div class="hero">
+    <div>
+      <span class="etiqueta">Telemedicina accesible</span>
+      <h1 id="saludo">Su salud, más cerca de usted.</h1>
+      <p>Conecte con profesionales de salud, solicite sus citas y acceda a consultas en línea.</p>
+      <div class="hero-acciones">
+        <button class="btn" id="comenzar">Comenzar</button>
+        <button class="btn secundario" id="boton-pedir-cita" hidden>Agendar una cita</button>
+        <button class="btn secundario" id="boton-entrar-consulta" hidden>Entrar a mi consulta</button>
+      </div>
+      <p id="inicio-cita-detalle" class="ayuda-texto" aria-live="polite">Para comenzar, realice su registro y siga los pasos indicados.</p>
+    </div>
+    <img class="hero-ilustracion" src="https://www.ibero.edu.co/sites/default/files/inline-images/cuerpo-esp-telesalud.jpg"
+      alt="Atención en salud mediante telesalud y herramientas digitales">
+  </div>
+  <div class="seccion-cabecera" style="margin-top:1.6rem">
+    <h2>¿Cómo funciona?</h2>
+    <p>Siga estos cuatro pasos para utilizar la plataforma.</p>
+  </div>
+  <div class="rejilla">
+    <div class="col-3 tarjeta funcion"><span class="funcion-icono">1</span><div><h3>Registro</h3><p>Ingrese sus datos para acceder a la plataforma.</p></div></div>
+    <div class="col-3 tarjeta funcion"><span class="funcion-icono">2</span><div><h3>Agendar cita</h3><p>Seleccione el tipo de atención, fecha y hora.</p></div></div>
+    <div class="col-3 tarjeta funcion"><span class="funcion-icono">3</span><div><h3>Videollamada</h3><p>Prepárese y entre a su consulta en línea.</p></div></div>
+    <div class="col-3 tarjeta funcion"><span class="funcion-icono">4</span><div><h3>Historial médico</h3><p>Consulte sus citas y revise los detalles de cada una.</p></div></div>
+  </div>
+  <p class="pie">Puede utilizar la opción Ayuda cuando necesite orientación.</p>
+</section>
+
+<section class="vista" id="v-registro" hidden>
+  <div class="seccion-cabecera"><span class="etiqueta">Primer paso</span><h1>Registro de usuario</h1>
+    <p>Ingrese sus datos para continuar.</p>
+  </div>
+  <div class="rejilla">
+    <div class="col-7 tarjeta">
+      <form id="form-acceso">
+        <div class="campo" id="grupo-nombre">
+          <label for="nombre">Nombre completo</label>
+          <input id="nombre" autocomplete="name" placeholder="Escriba su nombre completo" required>
+        </div>
+        <div class="campo">
+          <label for="correo">Correo electrónico</label>
+          <input id="correo" type="email" autocomplete="email" required placeholder="nombre@correo.com">
+        </div>
+        <div class="campo">
+          <label for="clave">Cree una contraseña</label>
+          <input id="clave" type="password" autocomplete="new-password" required minlength="4" placeholder="Escriba su contraseña">
+        </div>
+        <p class="registro-ayuda">Complete los campos para continuar.</p>
+        <button class="btn ancho" type="submit" id="enviar-acceso">Crear cuenta</button>
+        <p id="mensaje-acceso" role="status" aria-live="polite"></p>
+      </form>
+      <button class="btn secundario" id="volver-bienvenida">Volver al inicio</button>
+    </div>
+    <aside class="col-5 tarjeta tarjeta-turquesa">
+      <h2>¿Necesita acompañamiento?</h2>
+      <p>Puede abrir el asistente en cualquier momento para recibir orientación sobre el uso de la plataforma.</p>
+      <button class="btn secundario" id="abrir-asistente-registro">Abrir asistente</button>
+    </aside>
+  </div>
+</section>
+
+<section class="vista" id="v-cita" hidden>
+  <div class="seccion-cabecera">
+    <span class="etiqueta">Agendamiento</span><h1>Solicitar una cita</h1>
+    <p>Le acompañaremos durante tres pasos sencillos.</p>
+  </div>
+  <div class="pasos" aria-label="Pasos para agendar">
+    <div class="paso activo" id="indicador-paso-1">1. Tipo de médico</div>
+    <div class="paso" id="indicador-paso-2">2. Día y hora</div>
+    <div class="paso" id="indicador-paso-3">3. Confirmación</div>
+  </div>
+  <div class="progreso" aria-label="Progreso del agendamiento"><span id="barra-progreso"></span></div>
+  <div class="tarjeta" id="cita-paso-1">
+    <h2>¿Qué tipo de atención necesita?</h2>
+    <p>Seleccione una opción para continuar.</p>
+    <div class="opciones" id="opciones-medico">
+      <button class="opcion" data-medico="Medicina general" aria-pressed="false"><span class="icono">✚</span><strong>Medicina general</strong><small>Atención médica general</small></button>
+      <button class="opcion" data-medico="Psicología" aria-pressed="false"><span class="icono">♡</span><strong>Psicología</strong><small>Orientación en salud emocional</small></button>
+      <button class="opcion" data-medico="Pediatría" aria-pressed="false"><span class="icono">⌂</span><strong>Pediatría</strong><small>Atención para niños y niñas</small></button>
+      <button class="opcion" data-medico="Nutrición" aria-pressed="false"><span class="icono">◉</span><strong>Nutrición</strong><small>Orientación nutricional</small></button>
+    </div>
+    <div class="fila entre" style="margin-top:1rem"><button class="btn secundario" data-ir="inicio">Cancelar</button><button class="btn" id="siguiente-1" disabled>Continuar</button></div>
+  </div>
+  <div class="tarjeta" id="cita-paso-2" hidden>
+    <h2>Elija el día y la hora</h2>
+    <p>Seleccione la fecha y la hora que desea.</p>
+    <div class="rejilla">
+      <div class="col-6 campo"><label for="fecha-cita">Fecha</label><input id="fecha-cita" type="date" required></div>
+      <div class="col-6 campo"><label for="hora-cita">Hora</label><select id="hora-cita"><option value="">Seleccione una hora</option><option>08:00</option><option>09:00</option><option>10:00</option><option>11:00</option><option>14:00</option><option>15:00</option><option>16:00</option></select></div>
+    </div>
+    <div class="mensaje">Seleccione una fecha y hora para continuar con su solicitud.</div>
+    <div class="fila entre"><button class="btn secundario" id="atras-2">Volver</button><button class="btn" id="siguiente-2">Revisar cita</button></div>
+    <p id="error-paso-2" role="alert"></p>
+  </div>
+  <div class="tarjeta" id="cita-paso-3" hidden>
+    <h2>Revise los datos de su cita</h2>
+    <div id="resumen-cita" class="mensaje"></div>
+    <p>Revise la información antes de confirmar su cita.</p>
+    <div class="fila entre"><button class="btn secundario" id="atras-3">Volver</button><button class="btn" id="confirmar-cita">Confirmar cita</button></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     7. CARGA DE DOCUMENTOS (DEMOSTRACIÓN LOCAL)
+     ========================================================= -->
+<section class="vista" id="v-documentos" hidden>
+  <div class="seccion-cabecera"><span class="etiqueta">Documentos</span><h1>Mis documentos</h1><p>Seleccione un documento para agregarlo a su lista.</p></div>
+  <div class="rejilla">
+    <div class="col-7 tarjeta">
+      <h2>Adjuntar un documento</h2>
+      <div class="campo">
+        <label for="archivo">Seleccione un archivo</label>
+        <input id="archivo" type="file" accept=".pdf,.jpg,.jpeg,.png">
+        <small>Formatos permitidos: PDF, JPG o PNG. Tamaño máximo: 5 MB.</small>
+      </div>
+      <button class="btn" id="subir-documento">Agregar documento</button>
+      <p id="estado-documento" role="status" aria-live="polite"></p>
+    </div>
+    <div class="col-5 tarjeta tarjeta-turquesa"><h2>Importante</h2><p>Puede consultar aquí los documentos que ha agregado.</p></div>
+    <div class="col-12 tarjeta"><h2>Archivos seleccionados</h2><ul id="lista-documentos"><li>Aún no ha agregado documentos.</li></ul></div>
+  </div>
+</section>
+
+<!-- =========================================================
+     8. SALA DE ESPERA Y VIDEOLLAMADA
+     ========================================================= -->
+<section class="vista" id="v-consulta" hidden>
+  <div id="consulta-preparacion">
+    <div class="seccion-cabecera"><span class="etiqueta">Preparación de consulta</span><h1>Revisemos que todo funcione</h1><p>Antes de entrar, comprobaremos su cámara y micrófono.</p></div>
+    <div class="rejilla">
+      <div class="col-7 tarjeta">
+        <h2>Permisos de cámara y micrófono</h2>
+        <p>Su navegador puede solicitar permiso para utilizar estos dispositivos. Seleccione «Permitir» para probarlos.</p>
+        <button class="btn" id="probar-medios">Probar cámara y micrófono</button>
+        <video id="vista-previa" autoplay muted playsinline hidden style="width:min(100%,420px);border-radius:12px;margin-top:1rem"></video>
+        <ul id="estado-medios" aria-live="polite"></ul>
+        <p id="ayuda-medios" class="mensaje" aria-live="polite"></p>
+      </div>
+      <div class="col-5 tarjeta tarjeta-turquesa">
+        <h2>¿Cómo desea ingresar?</h2>
+        <p>Una persona abre la sala como profesional y la otra ingresa con el código compartido.</p>
+        <button class="btn ancho" id="rol-medico">Abrir sala (profesional)</button>
+        <button class="btn secundario ancho" id="rol-paciente" style="margin-top:.6rem">Ingresar como paciente</button>
+        <form id="form-codigo" hidden style="margin-top:1rem">
+          <div class="campo"><label for="codigo-consulta">Código de consulta (4 números)</label><input id="codigo-consulta" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required></div>
+          <button class="btn ancho">Entrar a la consulta</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <div id="consulta-sala" hidden>
+    <div class="seccion-cabecera"><span class="etiqueta">Videoconsulta</span><h1>Consulta en línea</h1><p id="estado-conexion" class="mensaje" role="status" aria-live="polite">Preparando conexión…</p></div>
+    <div class="pantalla-video">
+      <div class="video-contenedor">
+        <video id="video-remoto" class="video-principal" autoplay playsinline aria-label="Video de la otra persona"></video>
+        <video id="video-local" class="video-local" autoplay muted playsinline aria-label="Vista de su cámara"></video>
+      </div>
+      <div id="subtitulos" class="subtitulos" aria-live="polite" hidden>Los subtítulos aparecerán cuando la otra persona hable.</div>
+    </div>
+    <div class="controles-video" role="group" aria-label="Controles de la consulta">
+      <button class="btn secundario" id="control-microfono" aria-pressed="false">Silenciar micrófono</button>
+      <button class="btn secundario" id="control-camara" aria-pressed="false">Apagar cámara</button>
+      <button class="btn secundario" id="control-subtitulos" aria-pressed="false">Activar subtítulos</button>
+      <button class="btn secundario" id="control-chat" aria-expanded="false">Escribir mensaje</button>
+      <button class="btn secundario" id="control-ayuda">Solicitar ayuda</button>
+      <button class="btn peligro" id="control-finalizar">Terminar llamada</button>
+    </div>
+    <aside id="panel-chat" class="tarjeta" hidden style="margin-top:1rem">
+      <h2>Chat de la consulta</h2><div id="mensajes-chat" class="log-chat" role="log" aria-live="polite"></div>
+      <form id="form-chat" class="fila"><div class="campo" style="flex:1;margin:0"><label for="texto-chat">Escriba un mensaje</label><input id="texto-chat" placeholder="Escriba aquí si prefiere no hablar"></div><button class="btn">Enviar</button></form>
+    </aside>
+  </div>
+  <div id="consulta-finalizada" class="tarjeta" hidden>
+    <h1>La consulta terminó. Gracias por su tiempo.</h1><p>¿Cómo le fue durante la consulta?</p>
+    <div class="fila" id="opciones-calificacion"><button class="btn secundario" data-calificacion="Bien">Bien</button><button class="btn secundario" data-calificacion="Regular">Regular</button><button class="btn secundario" data-calificacion="Mal">Mal</button></div>
+    <p id="mensaje-calificacion" role="status"></p><button class="btn" data-ir="inicio">Volver al inicio</button>
+  </div>
+</section>
+
+<!-- =========================================================
+     9. HISTORIAL Y PRÓXIMAS CITAS
+     ========================================================= -->
+<section class="vista" id="v-historial" hidden>
+  <div class="seccion-cabecera"><span class="etiqueta">Su información</span><h1>Mi historial</h1><p>Consulte sus citas y sus detalles.</p></div>
+  <div class="tarjeta">
+    <div class="fila entre"><h2>Próximas citas</h2><button class="btn pequeno" data-ir="cita">Pedir otra cita</button></div>
+    <div id="lista-historial"><p>Aún no hay citas registradas.</p></div>
+  </div>
+  <div class="mensaje" style="margin-top:1rem"></div>
+</section>
+
+<!-- =========================================================
+     10. AYUDA CON IA: CONEXIÓN CON POST /api/ayuda DE app.py
+     ========================================================= -->
+<section class="vista asistente-panel" id="v-ayuda" hidden role="dialog" aria-modal="false" aria-labelledby="titulo-asistente">
+  <div class="seccion-cabecera"><div class="fila entre"><span class="etiqueta">Acompañamiento</span><button class="btn secundario pequeno" id="cerrar-asistente" aria-label="Cerrar el asistente">Cerrar</button></div><h1 id="titulo-asistente">Ayuda con MedConnect</h1><p>Pregunte cómo utilizar la plataforma. El asistente puede orientarle sobre sus funciones.</p></div>
+  <div class="rejilla">
+    <div class="col-8 tarjeta">
+      <div class="fila"><span class="funcion-icono">?</span><div><h2>Asistente virtual</h2><small>Respuestas automáticas sobre el uso de la plataforma</small></div></div>
+      <div class="mensaje">Soy un asistente automático. No soy médico y no puedo dar diagnósticos ni recomendar tratamientos. Si se trata de una emergencia, llame al 123.</div>
+      <div id="conversacion-ayuda" class="log-chat" role="log" aria-live="polite" aria-label="Conversación con el asistente">
+        <p><strong>Asistente:</strong> ¡Hola! Puedo explicarle cómo pedir una cita, ingresar a una consulta o utilizar MedConnect. ¿En qué puedo orientarle?</p>
+      </div>
+      <form id="form-ayuda" class="fila">
+        <div class="campo" style="flex:1;margin:0"><label for="pregunta-ayuda">Escriba su pregunta</label><input id="pregunta-ayuda" maxlength="500" autocomplete="off" placeholder="Ej. ¿Cómo ingreso a mi consulta?" required></div>
+        <button class="btn" id="enviar-ayuda">Enviar</button>
+      </form>
+      <p id="estado-ayuda" class="registro-ayuda" role="status" aria-live="polite"></p>
+    </div>
+    <aside class="col-4 tarjeta tarjeta-turquesa"><h2>También puede</h2><ul class="lista-simple"><li>Consultar el tutorial inicial.</li><li>Revisar cómo agendar una cita.</li><li>Solicitar acompañamiento.</li></ul><button class="btn secundario ancho" id="ir-agendar-desde-ayuda">Ir a agendar una cita</button></aside>
+  </div>
+</section>
+
+<p id="estado-lectura" class="registro-ayuda" role="status" aria-live="polite"></p>
+<footer class="pie">MedConnect · Su salud, más cerca de usted</footer>
+</main>
+
+<!-- Navegación principal: cuatro etiquetas persistentes, como indica el informe -->
+<nav class="navegacion" aria-label="Navegación principal" id="navegacion-principal">
+  <div class="nav-interior">
+    <button class="nav-btn" data-ir="inicio" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Inicio</span></button>
+    <button class="nav-btn" data-ir="cita"><span class="nav-icon" aria-hidden="true">▦</span><span>Pedir cita</span></button>
+    <button class="nav-btn" data-ir="historial"><span class="nav-icon" aria-hidden="true">▤</span><span>Historial</span></button>
+    <button class="nav-btn" id="nav-ayuda" type="button"><span class="nav-icon" aria-hidden="true">?</span><span>Ayuda</span></button>
+  </div>
+</nav>
+
+<button class="asistente-flotante" id="boton-asistente" type="button"
+  aria-label="Abrir asistente virtual de MedConnect" aria-controls="v-ayuda" aria-expanded="false">
+  <span aria-hidden="true">?</span><span class="texto-flotante">¿Necesita ayuda?</span>
+</button>
+
+<!-- Diálogo para confirmar que la persona desea finalizar la llamada -->
+<dialog id="dialogo-finalizar" style="border:2px solid var(--borde);border-radius:16px;padding:1.5rem;max-width:380px">
+  <h2>¿Desea terminar la consulta?</h2><p>La llamada se cerrará para este dispositivo.</p>
+  <form method="dialog" class="fila"><button class="btn secundario" value="no">No, continuar</button><button class="btn peligro" value="si">Sí, terminar</button></form>
+</dialog>
+
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+"use strict";
+
+/* =========================================================
+   11. UTILIDADES GENERALES Y PERSISTENCIA LOCAL
+   ========================================================= */
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const almacenamiento = {
+  obtener(clave, alternativo = null) {
+    try { const valor = localStorage.getItem(clave); return valor === null ? alternativo : valor; }
+    catch (_) { return alternativo; }
+  },
+  guardar(clave, valor) {
+    try { localStorage.setItem(clave, valor); } catch (_) { /* El prototipo puede seguir sin almacenamiento. */ }
+  }
+};
+function mostrarMensaje(elemento, texto, tipo = "") {
+  elemento.textContent = texto;
+  elemento.className = tipo ? `mensaje ${tipo}` : "mensaje";
+}
+function agregarLinea(contenedor, autor, texto) {
+  const p = document.createElement("p");
+  const strong = document.createElement("strong");
+  const span = document.createElement("span");
+  strong.textContent = `${autor}: `;
+  span.textContent = texto;
+  p.append(strong, span);
+  contenedor.append(p);
+  contenedor.scrollTop = contenedor.scrollHeight;
+  return span;
+}
+
+/* =========================================================
+   12. AJUSTES DE LECTURA: SE CONSERVAN ENTRE PANTALLAS
+   ========================================================= */
+function aplicarTamano(tamano) {
+  document.documentElement.classList.remove("grande", "muy-grande");
+  if (tamano !== "normal") document.documentElement.classList.add(tamano);
+  $$("[data-tam]").forEach(boton => boton.setAttribute("aria-pressed", String(boton.dataset.tam === tamano)));
+  almacenamiento.guardar("mc_tamano", tamano);
+}
+function aplicarContraste(activo) {
+  document.body.classList.toggle("alto-contraste", activo);
+  $("#boton-contraste").setAttribute("aria-pressed", String(activo));
+  $("#boton-contraste").textContent = activo ? "Quitar contraste" : "Alto contraste";
+  almacenamiento.guardar("mc_contraste", activo ? "1" : "0");
+}
+$$("[data-tam]").forEach(boton => boton.addEventListener("click", () => aplicarTamano(boton.dataset.tam)));
+$("#boton-contraste").addEventListener("click", () => aplicarContraste(!document.body.classList.contains("alto-contraste")));
+aplicarTamano(almacenamiento.obtener("mc_tamano", "normal"));
+aplicarContraste(almacenamiento.obtener("mc_contraste", "0") === "1");
+
+/* =========================================================
+   13. NAVEGACIÓN: BIENVENIDA, ACCESO Y CUATRO PESTAÑAS
+   ========================================================= */
+let usuarioActual = almacenamiento.obtener("mc_usuario", "");
+let vistaActual = "inicio";
+function navegar(nombre) {
+  // Evita entrar a las pantallas internas antes del acceso demostrativo.
+  const protegidas = ["cita", "documentos", "consulta", "historial"];
+  if (protegidas.includes(nombre) && !usuarioActual) nombre = "registro";
+
+  $$(".vista").forEach(seccion => { seccion.hidden = seccion.id !== `v-${nombre}`; });
+  $("#navegacion-principal").hidden = false;
+  $$(".nav-btn").forEach(boton => {
+    const activa = boton.dataset.ir === nombre;
+    boton.setAttribute("aria-current", activa ? "page" : "false");
+  });
+  vistaActual = nombre;
+  const encabezado = $(`#v-${nombre} h1`);
+  if (encabezado) { encabezado.setAttribute("tabindex", "-1"); encabezado.focus({preventScroll:true}); }
+  window.scrollTo({top:0, behavior:"smooth"});
+}
+$$("[data-ir]").forEach(boton => boton.addEventListener("click", () => navegar(boton.dataset.ir)));
+$("#comenzar").addEventListener("click", () => navegar(usuarioActual ? "cita" : "registro"));
+$("#volver-bienvenida").addEventListener("click", () => navegar("inicio"));
+
+/* =========================================================
+   14. REGISTRO DEMOSTRATIVO
+   No se envían credenciales a ningún servidor.
+   ========================================================= */
+$("#form-acceso").addEventListener("submit", evento => {
+  evento.preventDefault();
+  const correo = $("#correo").value.trim();
+  const nombre = $("#nombre").value.trim();
+  if (!correo || !nombre || !$("#clave").value) return;
+  usuarioActual = nombre;
+  almacenamiento.guardar("mc_usuario", usuarioActual);
+  $("#saludo").textContent = `Hola, ${usuarioActual}. Su salud, más cerca de usted.`;
+  $("#mensaje-acceso").textContent = "Registro completado.";
+  navegar("cita");
+  actualizarInicio();
+});
+
+/* =========================================================
+   15. INICIO Y DATOS DE CITAS SIMULADAS
+   ========================================================= */
+let citas = [];
+try { citas = JSON.parse(almacenamiento.obtener("mc_citas", "[]")); if (!Array.isArray(citas)) citas = []; }
+catch (_) { citas = []; }
+function guardarCitas() { almacenamiento.guardar("mc_citas", JSON.stringify(citas)); }
+function formatoFecha(fecha) {
+  if (!fecha) return "";
+  const [anio, mes, dia] = fecha.split("-").map(Number);
+  return new Date(anio, mes - 1, dia).toLocaleDateString("es-CO", {weekday:"long",year:"numeric",month:"long",day:"numeric"});
+}
+function proximaCita() {
+  const hoy = new Date().toISOString().slice(0,10);
+  return citas.filter(c => c.fecha >= hoy).sort((a,b) => `${a.fecha} ${a.hora}`.localeCompare(`${b.fecha} ${b.hora}`))[0] || null;
+}
+function actualizarInicio() {
+  const cita = proximaCita();
+  $("#inicio-cita-detalle").textContent = cita
+    ? `${formatoFecha(cita.fecha)} · ${cita.hora}. Su cita está programada.`
+    : "Cuando programe una cita, encontrará aquí la información para ingresar a su consulta.";
+  $("#boton-entrar-consulta").hidden = !cita;
+  $("#boton-pedir-cita").hidden = Boolean(cita);
+}
+$("#boton-pedir-cita").addEventListener("click", () => navegar("cita"));
+$("#boton-entrar-consulta").addEventListener("click", () => iniciarPantallaConsulta());
+
+/* =========================================================
+   16. AGENDAMIENTO EN TRES PASOS
+   ========================================================= */
+let especialidadElegida = "";
+let pasoCita = 1;
+function seleccionarEspecialidad(nombre) {
+  especialidadElegida = nombre;
+  $$("#opciones-medico [data-medico]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.medico === nombre)));
+  $("#siguiente-1").disabled = !nombre;
+}
+$$("#opciones-medico [data-medico]").forEach(b => b.addEventListener("click", () => seleccionarEspecialidad(b.dataset.medico)));
+function mostrarPasoCita(paso) {
+  pasoCita = paso;
+  [1,2,3].forEach(n => {
+    $(`#cita-paso-${n}`).hidden = n !== paso;
+    const indicador = $(`#indicador-paso-${n}`);
+    indicador.classList.toggle("activo", n === paso);
+    indicador.setAttribute("aria-current", n === paso ? "step" : "false");
+  });
+  $("#barra-progreso").style.width = `${paso / 3 * 100}%`;
+}
+$("#siguiente-1").addEventListener("click", () => mostrarPasoCita(2));
+$("#atras-2").addEventListener("click", () => mostrarPasoCita(1));
+$("#atras-3").addEventListener("click", () => mostrarPasoCita(2));
+$("#siguiente-2").addEventListener("click", () => {
+  const fecha = $("#fecha-cita").value, hora = $("#hora-cita").value;
+  $("#error-paso-2").textContent = "";
+  if (!fecha || !hora) { $("#error-paso-2").textContent = "Seleccione una fecha y una hora para continuar."; return; }
+  const hoy = new Date(); hoy.setHours(0,0,0,0);
+  const elegida = new Date(`${fecha}T00:00:00`);
+  if (elegida < hoy) { $("#error-paso-2").textContent = "Seleccione una fecha de hoy o posterior."; return; }
+  $("#resumen-cita").textContent = `${especialidadElegida} · ${formatoFecha(fecha)} · ${hora}. `;
+  mostrarPasoCita(3);
+});
+$("#confirmar-cita").addEventListener("click", () => {
+  const nueva = {id:Date.now(),especialidad:especialidadElegida,fecha:$("#fecha-cita").value,hora:$("#hora-cita").value,estado:"Programada"};
+  citas.push(nueva); guardarCitas();
+  actualizarInicio(); actualizarHistorial();
+  mostrarMensaje($("#resumen-cita"), "¡Su cita ha sido programada!", "exito");
+  $("#confirmar-cita").disabled = true;
+  setTimeout(() => {
+    $("#confirmar-cita").disabled = false;
+    especialidadElegida = ""; seleccionarEspecialidad("");
+    $("#fecha-cita").value = ""; $("#hora-cita").value = "";
+    mostrarPasoCita(1); navegar("inicio");
+  }, 1100);
+});
+const fechaMinima = new Date();
+$("#fecha-cita").min = `${fechaMinima.getFullYear()}-${String(fechaMinima.getMonth()+1).padStart(2,"0")}-${String(fechaMinima.getDate()).padStart(2,"0")}`;
+
+/* =========================================================
+   17. DOCUMENTOS: SOLO SE MUESTRA EL NOMBRE LOCALMENTE
+   ========================================================= */
+let documentos = [];
+$("#subir-documento").addEventListener("click", () => {
+  const archivo = $("#archivo").files[0];
+  if (!archivo) { $("#estado-documento").textContent = "Seleccione un archivo primero."; return; }
+  if (archivo.size > 5 * 1024 * 1024) { $("#estado-documento").textContent = "El archivo supera el tamaño máximo de 5 MB."; return; }
+  documentos.push({nombre:archivo.name,tamano:archivo.size});
+  const lista = $("#lista-documentos"); lista.replaceChildren();
+  documentos.forEach(doc => {
+    const li = document.createElement("li");
+    li.textContent = `${doc.nombre} (${(doc.tamano/1024).toFixed(1)} KB)`;
+    lista.append(li);
+  });
+  $("#estado-documento").textContent = "Documento agregado correctamente.";
+  $("#archivo").value = "";
+});
+
+/* =========================================================
+   18. VIDEOLLAMADA PEERJS
+   Requiere dos participantes y conexión compatible con WebRTC.
+   ========================================================= */
+let flujoLocal = null, peer = null, conexionDatos = null, llamada = null;
+let temporizadorReintento = null, reconocedor = null, subtitulosSolicitados = false, reconocimientoActivo = false;
+const ReconocimientoVoz = window.SpeechRecognition || window.webkitSpeechRecognition;
+function estadoConsulta(texto) { $("#estado-conexion").textContent = texto; }
+function iniciarPantallaConsulta() {
+  $("#consulta-preparacion").hidden = false;
+  $("#consulta-sala").hidden = true;
+  $("#consulta-finalizada").hidden = true;
+  $("#form-codigo").hidden = true;
+  $("#vista-previa").hidden = true;
+  $("#estado-medios").replaceChildren();
+  $("#ayuda-medios").textContent = "";
+  navegar("consulta");
+}
+async function obtenerMedios() {
+  let error;
+  if (navigator.mediaDevices?.getUserMedia) {
+    for (const configuracion of [{video:true,audio:true},{audio:true}]) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia(configuracion);
+        return {stream,modo:configuracion.video ? "completo" : "solo-audio",error};
+      } catch (e) { error = e; }
+    }
+  } else error = new Error("El navegador no permite acceder a los dispositivos.");
+  // Video visual de respaldo para que se pueda recorrer la interfaz sin cámara.
+  const canvas = document.createElement("canvas"); canvas.width = 640; canvas.height = 360;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#123B56"; ctx.fillRect(0,0,640,360);
+  ctx.fillStyle = "#FFFFFF"; ctx.font = "28px sans-serif"; ctx.fillText("Cámara no disponible",170,185);
+  return {stream:canvas.captureStream(2),modo:"sin-medios",error};
+}
+$("#probar-medios").addEventListener("click", async () => {
+  $("#probar-medios").disabled = true;
+  $("#ayuda-medios").textContent = "Estamos comprobando sus dispositivos…";
+  const resultado = await obtenerMedios();
+  flujoLocal = resultado.stream;
+  $("#vista-previa").srcObject = flujoLocal;
+  $("#vista-previa").hidden = resultado.modo !== "completo";
+  $("#estado-medios").replaceChildren();
+  const datos = [
+    ["Cámara",resultado.modo === "completo" ? "Lista" : "No disponible"],
+    ["Micrófono",flujoLocal.getAudioTracks().length ? "Listo" : "No disponible"]
+  ];
+  datos.forEach(([nombre,estado]) => {
+    const li = document.createElement("li"); li.textContent = `${nombre}: ${estado}`; $("#estado-medios").append(li);
+  });
+  $("#ayuda-medios").textContent = resultado.modo === "completo"
+    ? "Todo está listo. Puede continuar."
+    : "Revise los permisos del navegador. Para realizar la consulta necesita habilitar el micrófono y, si es posible, la cámara.";
+  $("#probar-medios").disabled = false;
+});
+function entrarSala() {
+  $("#consulta-preparacion").hidden = true;
+  $("#consulta-sala").hidden = false;
+  $("#consulta-finalizada").hidden = true;
+  $("#video-local").srcObject = flujoLocal;
+}
+function mostrarErrorConexion() {
+  estadoConsulta("No pudimos conectarnos en este momento. Revise su conexión a internet e inténtelo de nuevo. Si el problema continúa, puede pedir ayuda.");
+}
+function abrirSalaProfesional() {
+  if (!window.Peer) { mostrarErrorConexion(); return; }
+  if (!flujoLocal) { estadoConsulta("Primero pruebe la cámara y el micrófono."); return; }
+  const codigo = String(Math.floor(1000 + Math.random()*9000));
+  peer = new Peer(`mc-${codigo}`);
+  peer.on("open", () => {
+    entrarSala(); estadoConsulta(`Código de la consulta: ${codigo}. Compártalo con el paciente. Esperando que ingrese…`);
+  });
+  peer.on("connection", conectarCanalDatos);
+  peer.on("call", llamadaEntrante => { llamadaEntrante.answer(flujoLocal); configurarLlamada(llamadaEntrante); });
+  peer.on("error", error => {
+    if (error.type === "unavailable-id") { try{peer.destroy();}catch(_){} abrirSalaProfesional(); }
+    else mostrarErrorConexion();
+  });
+}
+function ingresarComoPaciente(codigo) {
+  if (!window.Peer) { mostrarErrorConexion(); return; }
+  if (!flujoLocal) { estadoConsulta("Primero pruebe la cámara y el micrófono."); return; }
+  peer = new Peer();
+  peer.on("open", () => {
+    entrarSala(); estadoConsulta("Buscando su consulta…");
+    llamarSala(codigo);
+  });
+  peer.on("error", error => {
+    if (error.type === "peer-unavailable") {
+      estadoConsulta("El profesional todavía no ha abierto la sala. Seguiremos intentando.");
+      clearTimeout(temporizadorReintento);
+      temporizadorReintento = setTimeout(() => llamarSala(codigo),4000);
+    } else mostrarErrorConexion();
+  });
+}
+function llamarSala(codigo) {
+  if (!peer || peer.destroyed) return;
+  conectarCanalDatos(peer.connect(`mc-${codigo}`,{reliable:true}));
+  configurarLlamada(peer.call(`mc-${codigo}`,flujoLocal));
+}
+function configurarLlamada(nuevaLlamada) {
+  llamada = nuevaLlamada;
+  nuevaLlamada.on("stream",streamRemoto => {
+    $("#video-remoto").srcObject = streamRemoto;
+    estadoConsulta("Conectado. Ya puede iniciar su consulta.");
+  });
+  nuevaLlamada.on("close",() => estadoConsulta("La llamada terminó."));
+  nuevaLlamada.on("error",mostrarErrorConexion);
+}
+function conectarCanalDatos(canal) {
+  conexionDatos = canal;
+  canal.on("open",() => { if (subtitulosSolicitados) canal.send({tipo:"solicitud-subtitulos",activo:true}); });
+  canal.on("data",dato => {
+    if (!dato || typeof dato !== "object") return;
+    if (dato.tipo === "chat") agregarLinea($("#mensajes-chat"),"La otra persona",String(dato.texto));
+    if (dato.tipo === "subtitulo") $("#subtitulos").textContent = `La otra persona: ${String(dato.texto)}`;
+    if (dato.tipo === "sin-subtitulos") $("#subtitulos").textContent = "El navegador de la otra persona no permite generar subtítulos. Puede utilizar el chat.";
+    if (dato.tipo === "solicitud-subtitulos") dato.activo ? iniciarReconocimiento() : detenerReconocimiento();
+  });
+  canal.on("close",() => estadoConsulta("La otra persona salió de la consulta."));
+}
+$("#rol-medico").addEventListener("click",abrirSalaProfesional);
+$("#rol-paciente").addEventListener("click",() => {
+  if (!flujoLocal) { $("#ayuda-medios").textContent = "Primero pruebe la cámara y el micrófono."; return; }
+  $("#form-codigo").hidden = false; $("#codigo-consulta").focus();
+});
+$("#form-codigo").addEventListener("submit",evento => {
+  evento.preventDefault();
+  const codigo = $("#codigo-consulta").value.trim();
+  if (/^\d{4}$/.test(codigo)) ingresarComoPaciente(codigo);
+});
+function alternarPista(tipo,boton,textoActivo,textoInactivo) {
+  const pistas = tipo === "audio" ? flujoLocal?.getAudioTracks() : flujoLocal?.getVideoTracks();
+  if (!pistas?.length) { estadoConsulta(`No hay ${tipo === "audio" ? "micrófono" : "cámara"} disponible.`); return; }
+  const activar = !pistas[0].enabled;
+  pistas.forEach(pista => pista.enabled = activar);
+  boton.textContent = activar ? textoActivo : textoInactivo;
+  boton.setAttribute("aria-pressed",String(!activar));
+}
+$("#control-microfono").addEventListener("click",e => alternarPista("audio",e.currentTarget,"Silenciar micrófono","Activar micrófono"));
+$("#control-camara").addEventListener("click",e => alternarPista("video",e.currentTarget,"Apagar cámara","Encender cámara"));
+$("#control-ayuda").addEventListener("click",() => estadoConsulta("¿Necesita ayuda? Puede escribir en el chat o utilizar la sección Ayuda de MedConnect."));
+$("#control-chat").addEventListener("click",e => {
+  const panel = $("#panel-chat"); panel.hidden = !panel.hidden;
+  e.currentTarget.setAttribute("aria-expanded",String(!panel.hidden));
+  if (!panel.hidden) $("#texto-chat").focus();
+});
+$("#form-chat").addEventListener("submit",evento => {
+  evento.preventDefault();
+  const texto = $("#texto-chat").value.trim();
+  if (!texto) return;
+  if (!conexionDatos?.open) { estadoConsulta("Todavía no hay otra persona conectada. Su mensaje no se envió."); return; }
+  conexionDatos.send({tipo:"chat",texto});
+  agregarLinea($("#mensajes-chat"),"Usted",texto);
+  $("#texto-chat").value = "";
+});
+$("#control-subtitulos").addEventListener("click",e => {
+  subtitulosSolicitados = !subtitulosSolicitados;
+  e.currentTarget.textContent = subtitulosSolicitados ? "Quitar subtítulos" : "Activar subtítulos";
+  e.currentTarget.setAttribute("aria-pressed",String(subtitulosSolicitados));
+  $("#subtitulos").hidden = !subtitulosSolicitados;
+  $("#subtitulos").textContent = subtitulosSolicitados ? "Los subtítulos aparecerán cuando la otra persona hable." : "";
+  if (conexionDatos?.open) conexionDatos.send({tipo:"solicitud-subtitulos",activo:subtitulosSolicitados});
+});
+function iniciarReconocimiento() {
+  if (!ReconocimientoVoz) {
+    if (conexionDatos?.open) conexionDatos.send({tipo:"sin-subtitulos"});
+    return;
+  }
+  if (reconocedor) return;
+  reconocimientoActivo = true;
+  reconocedor = new ReconocimientoVoz();
+  reconocedor.lang = "es-CO"; reconocedor.continuous = true; reconocedor.interimResults = true;
+  reconocedor.onresult = evento => {
+    const microfono = flujoLocal?.getAudioTracks()[0];
+    if (microfono && !microfono.enabled) return;
+    let texto = "";
+    for (let i=evento.resultIndex;i<evento.results.length;i++) texto += evento.results[i][0].transcript;
+    if (conexionDatos?.open) conexionDatos.send({tipo:"subtitulo",texto});
+  };
+  reconocedor.onend = () => {
+    if (reconocimientoActivo) { try { reconocedor.start(); } catch (_) {} }
+  };
+  try { reconocedor.start(); } catch (_) {}
+}
+function detenerReconocimiento() {
+  reconocimientoActivo = false;
+  if (reconocedor) { try { reconocedor.stop(); } catch (_) {} reconocedor = null; }
+}
+function finalizarConsulta() {
+  clearTimeout(temporizadorReintento); detenerReconocimiento();
+  [conexionDatos,llamada].forEach(item => { try { item?.close(); } catch (_) {} });
+  try { peer?.destroy(); } catch (_) {}
+  flujoLocal?.getTracks().forEach(pista => pista.stop());
+  flujoLocal = peer = conexionDatos = llamada = null;
+  subtitulosSolicitados = false;
+  $("#video-remoto").srcObject = null; $("#video-local").srcObject = null;
+  $("#panel-chat").hidden = true; $("#mensajes-chat").replaceChildren();
+  $("#control-microfono").textContent = "Silenciar micrófono";
+  $("#control-camara").textContent = "Apagar cámara";
+  $("#control-subtitulos").textContent = "Activar subtítulos";
+  $("#control-subtitulos").setAttribute("aria-pressed","false");
+  $("#subtitulos").hidden = true;
+  $("#consulta-sala").hidden = true; $("#consulta-finalizada").hidden = false;
+}
+$("#control-finalizar").addEventListener("click",() => $("#dialogo-finalizar").showModal());
+$("#dialogo-finalizar").addEventListener("close",() => {
+  if ($("#dialogo-finalizar").returnValue === "si") finalizarConsulta();
+});
+$$("[data-calificacion]").forEach(boton => boton.addEventListener("click",() => {
+  $("#mensaje-calificacion").textContent = "Gracias por compartir su experiencia.";
+  $("#opciones-calificacion").hidden = true;
+}));
+
+/* =========================================================
+   19. HISTORIAL: MUESTRA CITAS GUARDADAS EN ESTE NAVEGADOR
+   ========================================================= */
+function actualizarHistorial() {
+  const lista = $("#lista-historial"); lista.replaceChildren();
+  if (!citas.length) { const p=document.createElement("p"); p.textContent="Aún no hay citas registradas."; lista.append(p); return; }
+  [...citas].sort((a,b)=>`${b.fecha} ${b.hora}`.localeCompare(`${a.fecha} ${a.hora}`)).forEach(cita => {
+    const tarjeta=document.createElement("article"); tarjeta.className="tarjeta"; tarjeta.style.marginTop=".8rem";
+    const titulo=document.createElement("h3"); titulo.textContent=cita.especialidad;
+    const detalle=document.createElement("p"); detalle.textContent=`${formatoFecha(cita.fecha)} · ${cita.hora}`;
+    const estado=document.createElement("span"); estado.className="etiqueta"; estado.textContent=cita.estado;
+    tarjeta.append(titulo,detalle,estado); lista.append(tarjeta);
+  });
+}
+
+/* =========================================================
+   20. ASISTENTE GEMINI: USA EL ENDPOINT FLASK EXISTENTE
+   app.py recibe {mensaje, historial} en POST /api/ayuda.
+   La clave GEMINI_API_KEY permanece exclusivamente en el servidor.
+   ========================================================= */
+const historialAyuda = [];
+$("#form-ayuda").addEventListener("submit",async evento => {
+  evento.preventDefault();
+  const entrada=$("#pregunta-ayuda"), boton=$("#enviar-ayuda");
+  const pregunta=entrada.value.trim();
+  if (!pregunta) return;
+  entrada.value="";
+  agregarLinea($("#conversacion-ayuda"),"Usted",pregunta);
+  const respuesta=agregarLinea($("#conversacion-ayuda"),"Asistente","Estoy revisando su pregunta…");
+  boton.disabled=true; $("#estado-ayuda").textContent="Conectando con el asistente…";
+  try {
+    const respuestaServidor=await fetch("/api/ayuda",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({mensaje:pregunta,historial:historialAyuda.slice(-6)})
+    });
+    const datos=await respuestaServidor.json();
+    if (!respuestaServidor.ok) throw new Error(datos.error || "No fue posible obtener una respuesta.");
+    respuesta.textContent=datos.respuesta || "No recibimos una respuesta. Intente nuevamente.";
+    if (datos.respuesta) historialAyuda.push({rol:"user",texto:pregunta},{rol:"model",texto:datos.respuesta});
+    $("#estado-ayuda").textContent="Respuesta recibida.";
+  } catch (error) {
+    respuesta.textContent=error.message || "No hay conexión con el asistente. Revise su conexión e inténtelo nuevamente.";
+    $("#estado-ayuda").textContent="No se pudo completar la solicitud.";
+  } finally {
+    boton.disabled=false; entrada.focus();
+  }
+});
+
+/* =========================================================
+   21. LECTOR EN VOZ ALTA Y ASISTENTE FLOTANTE
+   La lectura en voz alta complementa, pero no reemplaza,
+   un lector de pantalla del sistema operativo o navegador.
+   ========================================================= */
+const sintesisVoz = "speechSynthesis" in window ? window.speechSynthesis : null;
+function detenerLectura() {
+  if (sintesisVoz) sintesisVoz.cancel();
+  $("#leer-pantalla").setAttribute("aria-pressed","false");
+  $("#detener-lectura").hidden = true;
+}
+$("#leer-pantalla").addEventListener("click", () => {
+  if (!sintesisVoz) {
+    $("#estado-lectura").textContent = "Su navegador no dispone de lectura en voz alta. Puede utilizar el lector de pantalla de su dispositivo.";
+    return;
+  }
+  detenerLectura();
+  const seccion = document.querySelector(".vista:not([hidden])");
+  const texto = (seccion?.innerText || "").replace(/\\s+/g," ").trim();
+  if (!texto) return;
+  const mensaje = new SpeechSynthesisUtterance(texto.slice(0,12000));
+  mensaje.lang = "es-CO";
+  mensaje.rate = 0.9;
+  mensaje.onend = detenerLectura;
+  mensaje.onerror = detenerLectura;
+  sintesisVoz.speak(mensaje);
+  $("#leer-pantalla").setAttribute("aria-pressed","true");
+  $("#detener-lectura").hidden = false;
+});
+$("#detener-lectura").addEventListener("click",detenerLectura);
+
+function abrirAsistente() {
+  $("#v-ayuda").hidden = false;
+  $("#boton-asistente").setAttribute("aria-expanded","true");
+  $$(".nav-btn").forEach(b => b.setAttribute("aria-current", b.id === "nav-ayuda" ? "page" : "false"));
+  $("#pregunta-ayuda").focus();
+}
+function cerrarAsistente() {
+  $("#v-ayuda").hidden = true;
+  $("#boton-asistente").setAttribute("aria-expanded","false");
+  $$(".nav-btn").forEach(b => b.setAttribute("aria-current", b.dataset.ir === vistaActual ? "page" : "false"));
+  $("#boton-asistente").focus();
+}
+$("#boton-asistente").addEventListener("click",() => {
+  if ($("#v-ayuda").hidden) abrirAsistente(); else cerrarAsistente();
+});
+$("#nav-ayuda").addEventListener("click", () => abrirAsistente());
+$("#cerrar-asistente").addEventListener("click",cerrarAsistente);
+$("#abrir-asistente-registro").addEventListener("click",abrirAsistente);
+$("#ir-agendar-desde-ayuda").addEventListener("click",() => {
+  cerrarAsistente();
+  navegar("cita");
+});
+document.addEventListener("keydown",evento => {
+  if (evento.key === "Escape" && !$("#v-ayuda").hidden) cerrarAsistente();
+});
+
+/* =========================================================
+   22. INICIALIZACIÓN
+   ========================================================= */
+const horaActual = new Date().getHours();
+const saludo = horaActual < 12 ? "Buenos días" : horaActual < 19 ? "Buenas tardes" : "Buenas noches";
+$("#saludo").textContent = `${saludo}${usuarioActual ? `, ${usuarioActual}` : ""}.`;
+actualizarInicio();
+actualizarHistorial();
+if (usuarioActual) navegar("inicio");
+else navegar("inicio");
+</script>
+</body>
+</html>
